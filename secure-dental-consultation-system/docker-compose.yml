@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: secure_dental_postgres
+    environment:
+      POSTGRES_DB: secure_dental_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    container_name: secure_dental_backend
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/secure_dental_db
+      - AES_KEY=c2VjdXJlX2RlbnRhbF9jb25zdWx0YXRpb25fa2V5MzI=
+      - SECRET_KEY=secret_key_for_secure_dental_consultation_system_123
+      - JWT_SECRET_KEY=jwt_secret_for_secure_dental_consultation_system_123
+      - FLASK_ENV=production
+    volumes:
+      - backend_uploads:/app/uploads
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: secure_dental_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  backend_uploads:
