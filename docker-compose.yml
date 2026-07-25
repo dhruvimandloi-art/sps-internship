@@ -1,0 +1,3 @@
+name: secure-dental-consultation-system
+include:
+  - path: secure-dental-consultation-system/docker-compose.yml
